@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechStore</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0e0d;--surface:#1a1917;--surface2:#242220;--border:#2e2b28;
+  --accent:#e8b86d;--accent2:#c9955a;--text:#f0ece4;--muted:#7a7068;
+  --danger:#d4614a;--success:#6bab7e;--radius:12px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.shell{display:grid;grid-template-columns:1fr 340px;min-height:100vh}
+.main{padding:32px;overflow-y:auto;border-right:1px solid var(--border)}
+.sidebar{padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--surface)}
+.store-title{font-family:'DM Serif Display',serif;font-size:36px;color:var(--text)}
+.accent-bar{width:48px;height:3px;background:var(--accent);margin:10px 0;border-radius:2px}
+.store-subtitle{color:var(--muted);font-size:13px;font-weight:300;margin-bottom:28px}
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--surface2);padding:4px;border-radius:10px;width:fit-content}
+.tab{padding:8px 20px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--accent);color:#0f0e0d}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all .25s;position:relative}
+.product-card:not(.out-of-stock):hover{border-color:var(--accent);transform:translateY(-2px)}
+.product-card.out-of-stock{opacity:.45}
+.product-icon{font-size:28px;margin-bottom:12px}
+.product-name{font-size:15px;font-weight:600;margin-bottom:4px}
+.product-price{font-family:'DM Serif Display',serif;font-size:22px;color:var(--accent);margin-bottom:8px}
+.stock-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.stock-badge.ok{background:#6bab7e22;color:var(--success)}
+.stock-badge.low{background:#e8b86d22;color:var(--accent)}
+.stock-badge.out{background:#d4614a22;color:var(--danger)}
+.qty-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+.qty-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.qty-btn:hover{border-color:var(--accent);color:var(--accent)}
+.qty-val{font-size:14px;font-weight:600;min-width:24px;text-align:center}
+.add-btn{width:100%;margin-top:12px;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#0f0e0d}
+.add-btn:disabled{opacity:.3;cursor:not-allowed}
+.sidebar-title{font-family:'DM Serif Display',serif;font-size:22px;display:flex;align-items:center;justify-content:space-between}
+.cart-badge{background:var(--accent);color:#0f0e0d;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;font-family:'DM Sans',sans-serif}
+.cart-empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+.cart-items{display:flex;flex-direction:column;gap:10px;flex:1;overflow-y:auto}
+.cart-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px}
+.cart-item-top{display:flex;justify-content:space-between;align-items:flex-start}
+.cart-item-name{font-size:13px;font-weight:600}
+.cart-item-sub{font-family:'DM Serif Display',serif;font-size:14px;color:var(--accent)}
+.cart-item-qty{font-size:11px;color:var(--muted);margin-top:3px}
+.remove-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;transition:color .15s;line-height:1}
+.remove-btn:hover{color:var(--danger)}
+.divider{height:1px;background:var(--border);margin:4px 0}
+.cart-total{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.cart-total-label{font-size:13px;color:var(--muted)}
+.cart-total-val{font-family:'DM Serif Display',serif;font-size:24px;color:var(--accent)}
+.btn-primary{width:100%;padding:14px;border-radius:10px;border:none;background:var(--accent);color:#0f0e0d;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.btn-ghost{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.btn-ghost:hover:not(:disabled){border-color:var(--danger);color:var(--danger)}
+.modal-bg{position:fixed;inset:0;background:#00000088;display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;width:400px;max-width:90vw}
+.modal h3{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:8px}
+.modal p{color:var(--muted);font-size:13px;margin-bottom:20px}
+.modal-input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .2s;margin-bottom:16px}
+.modal-input:focus{border-color:var(--accent)}
+.modal-btns{display:flex;gap:10px}
+.modal-cancel{flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer}
+.pedidos-list{display:flex;flex-direction:column;gap:16px}
+.pedido-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.pedido-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.pedido-id{font-family:'DM Serif Display',serif;font-size:18px}
+.pedido-cliente{font-size:12px;color:var(--muted);margin-top:2px}
+.estado-badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.estado-badge.pendiente{background:#e8b86d22;color:var(--accent)}
+.estado-badge.confirmado{background:#6bab7e22;color:var(--success)}
+.estado-badge.cancelado{background:#d4614a22;color:var(--danger)}
+.pedido-items{font-size:12px;color:var(--muted);margin-bottom:12px;display:flex;flex-direction:column;gap:3px}
+.pedido-footer{display:flex;justify-content:space-between;align-items:center}
+.pedido-total{font-family:'DM Serif Display',serif;font-size:20px;color:var(--accent)}
+.pedido-actions{display:flex;gap:8px}
+.btn-sm{padding:6px 14px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-confirm{background:#6bab7e22;color:var(--success)}
+.btn-confirm:hover{background:var(--success);color:#fff}
+.btn-cancel-order{background:#d4614a22;color:var(--danger)}
+.btn-cancel-order:hover{background:var(--danger);color:#fff}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:13px;font-weight:500;z-index:200;display:flex;align-items:center;gap:8px;transition:opacity .3s}
+.toast.success{border-color:var(--success);color:var(--success)}
+.toast.error{border-color:var(--danger);color:var(--danger)}
+.toast.info{border-color:var(--accent);color:var(--accent)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);font-size:14px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="main">
+    <div class="store-title">TechStore</div>
+    <div class="accent-bar"></div>
+    <div class="store-subtitle">Sistema de Tienda con Carrito · TP Testing de Software</div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('catalogo')">Catálogo</button>
+      <button class="tab" onclick="setTab('pedidos')">Mis pedidos</button>
+    </div>
+
+    <div id="tab-catalogo">
+      <div class="catalog-grid" id="catalog-grid">
+        <div class="empty-state">Cargando productos…</div>
+      </div>
+    </div>
+
+    <div id="tab-pedidos" class="hidden">
+      <div id="pedidos-list" class="pedidos-list"></div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-title">
+      Carrito
+      <span class="cart-badge" id="cart-count">0</span>
+    </div>
+    <div id="cart-body" style="flex:1;display:flex;flex-direction:column;gap:12px;overflow-y:auto">
+      <div class="cart-empty">Tu carrito está vacío.<br>Agregá productos del catálogo.</div>
+    </div>
+    <div id="cart-footer" class="hidden" style="flex-direction:column;gap:10px">
+      <div class="divider"></div>
+      <div class="cart-total">
+        <span class="cart-total-label">Total</span>
+        <span class="cart-total-val" id="cart-total">$0</span>
+      </div>
+      <button class="btn-primary" onclick="openCheckout()">Generar pedido</button>
+      <button class="btn-ghost" onclick="vaciarCarrito()">Vaciar carrito</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal checkout -->
+<div class="modal-bg hidden" id="modal">
+  <div class="modal">
+    <h3>Confirmar pedido</h3>
+    <p>Ingresá tu nombre para generar el pedido.</p>
+    <input class="modal-input" id="cliente-input" placeholder="Tu nombre" maxlength="50">
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:1" onclick="generarPedido()">Generar pedido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt = n => '$' + Number(n).toLocaleString('es-AR');
+const ICONS = {1:'⌨️',2:'🖱️',3:'🖥️',4:'🎧',5:'📷',6:'🔌'};
+const qtyLocal = {};
+
+// ── API helpers ──────────────────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, {
+    headers: {'Content-Type': 'application/json'},
+    ...opts
+  });
+  return res.json();
+}
+
+function toast(msg, tipo = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${tipo}`;
+  el.textContent = (tipo === 'success' ? '✓  ' : tipo === 'error' ? '✕  ' : '') + msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2500);
+}
+
+// ── Catálogo ─────────────────────────────────────────────────────────────────
+async function loadCatalog() {
+  const productos = await api('/catalogo');
+  const grid = document.getElementById('catalog-grid');
+  grid.innerHTML = '';
+
+  productos.forEach(p => {
+    const qty = qtyLocal[p.id] || 1;
+    const stockOk = p.stock > 0;
+    const stockClass = p.stock === 0 ? 'out' : p.stock <= 3 ? 'low' : 'ok';
+    const stockTxt  = p.stock === 0 ? 'Sin stock' : p.stock <= 3 ? `Últimas ${p.stock}` : `Stock: ${p.stock}`;
+    const icon = ICONS[p.id] || '📦';
+
+    const card = document.createElement('div');
+    card.className = `product-card${!stockOk ? ' out-of-stock' : ''}`;
+    card.innerHTML = `
+      <div class="product-icon">${icon}</div>
+      <div class="product-name">${p.nombre}</div>
+      <div class="product-price">${fmt(p.precio)}</div>
+      <span class="stock-badge ${stockClass}">${stockTxt}</span>
+      ${stockOk ? `
+        <div class="qty-row">
+          <button class="qty-btn" onclick="cambiarQty(${p.id},${p.stock},-1)">−</button>
+          <span class="qty-val" id="qty-${p.id}">${qty}</span>
+          <button class="qty-btn" onclick="cambiarQty(${p.id},${p.stock},1)">+</button>
+        </div>
+        <button class="add-btn" onclick="agregarAlCarrito(${p.id})">＋ Agregar al carrito</button>
+      ` : `<button class="add-btn" disabled style="margin-top:12px">Sin stock</button>`}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function cambiarQty(id, stock, delta) {
+  qtyLocal[id] = Math.max(1, Math.min(stock, (qtyLocal[id] || 1) + delta));
+  const el = document.getElementById(`qty-${id}`);
+  if (el) el.textContent = qtyLocal[id];
+}
+
+async function agregarAlCarrito(id) {
+  const cantidad = qtyLocal[id] || 1;
+  const res = await api('/carrito/agregar', {
+    method: 'POST',
+    body: JSON.stringify({id_producto: id, cantidad})
+  });
+  if (res.ok) {
+    toast('Producto agregado al carrito', 'success');
+    await loadCarrito();
+  } else {
+    toast(res.error, 'error');
+  }
+}
+
+// ── Carrito ───────────────────────────────────────────────────────────────────
+async function loadCarrito() {
+  const data = await api('/carrito');
+  const body   = document.getElementById('cart-body');
+  const footer = document.getElementById('cart-footer');
+  const count  = document.getElementById('cart-count');
+  const total  = document.getElementById('cart-total');
+
+  count.textContent = data.cantidad_items;
+
+  if (data.items.length === 0) {
+    body.innerHTML = '<div class="cart-empty">Tu carrito está vacío.<br>Agregá productos del catálogo.</div>';
+    footer.classList.add('hidden');
+    footer.style.display = '';
+    return;
+  }
+
+  total.textContent = fmt(data.total);
+  body.innerHTML = '<div class="cart-items" id="cart-items"></div>';
+  const list = document.getElementById('cart-items');
+
+  data.items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <div class="cart-item-top">
+        <div>
+          <div class="cart-item-name">${item.producto.nombre}</div>
+          <div class="cart-item-qty">${item.cantidad} × ${fmt(item.producto.precio)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="cart-item-sub">${fmt(item.subtotal)}</div>
+          <button class="remove-btn" onclick="eliminarDelCarrito(${item.producto.id})">×</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  footer.classList.remove('hidden');
+  footer.style.display = 'flex';
+}
+
+async function eliminarDelCarrito(id) {
+  const res = await api(`/carrito/eliminar/${id}`, {method: 'DELETE'});
+  if (res.ok) { toast('Producto eliminado', 'info'); await loadCarrito(); }
+  else toast(res.error, 'error');
+}
+
+async function vaciarCarrito() {
+  const res = await api('/carrito/vaciar', {method: 'POST'});
+  if (res.ok) { toast('Carrito vaciado', 'info'); await loadCarrito(); }
+}
+
+// ── Checkout / Pedido ─────────────────────────────────────────────────────────
+function openCheckout() { document.getElementById('cliente-input').value = ''; document.getElementById('modal').classList.remove('hidden'); setTimeout(() => document.getElementById('cliente-input').focus(), 80); }
+function closeModal()   { document.getElementById('modal').classList.add('hidden'); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && !document.getElementById('modal').classList.contains('hidden')) generarPedido();
+});
+
+async function generarPedido() {
+  const cliente = document.getElementById('cliente-input').value.trim();
+  if (!cliente) { toast('Ingresá tu nombre', 'error'); return; }
+  const res = await api('/pedidos/generar', {method: 'POST', body: JSON.stringify({cliente})});
+  if (res.ok) {
+    closeModal();
+    await loadCarrito();
+    toast(`Pedido #${res.pedido.id} generado`, 'success');
+    setTab('pedidos');
+  } else {
+    toast(res.error, 'error');
+  }
+}
+
+// ── Pedidos ───────────────────────────────────────────────────────────────────
+async function loadPedidos() {
+  const pedidos = await api('/pedidos');
+  const list = document.getElementById('pedidos-list');
+
+  if (pedidos.length === 0) {
+    list.innerHTML = '<div class="empty-state">Todavía no tenés pedidos.<br>Agregá productos y generá tu primer pedido.</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+  pedidos.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'pedido-card';
+    const itemsHtml = p.items.map(i => `<span>${ICONS[i.producto.id]||'📦'} ${i.producto.nombre} ×${i.cantidad} — ${fmt(i.subtotal)}</span>`).join('');
+    const acciones = p.estado === 'pendiente'
+      ? `<button class="btn-sm btn-confirm" onclick="confirmarPedido(${p.id})">Confirmar</button>
+         <button class="btn-sm btn-cancel-order" onclick="cancelarPedido(${p.id})">Cancelar</button>`
+      : p.estado === 'confirmado'
+      ? `<button class="btn-sm btn-cancel-order" onclick="cancelarPedido(${p.id})">Cancelar</button>`
+      : '';
+    card.innerHTML = `
+      <div class="pedido-header">
+        <div>
+          <div class="pedido-id">Pedido #${p.id}</div>
+          <div class="pedido-cliente">${p.cliente}</div>
+        </div>
+        <span class="estado-badge ${p.estado}">${p.estado}</span>
+      </div>
+      <div class="pedido-items">${itemsHtml}</div>
+      <div class="pedido-footer">
+        <div class="pedido-total">${fmt(p.total)}</div>
+        <div class="pedido-actions">${acciones}</div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+async function confirmarPedido(id) {
+  const res = await api(`/pedidos/${id}/confirmar`, {method: 'POST'});
+  if (res.ok) { toast(`Pedido #${id} confirmado`, 'success'); await Promise.all([loadPedidos(), loadCatalog()]); }
+  else toast(res.error, 'error');
+}
+
+async function cancelarPedido(id) {
+  const res = await api(`/pedidos/${id}/cancelar`, {method: 'POST'});
+  if (res.ok) { toast(`Pedido #${id} cancelado`, 'info'); await Promise.all([loadPedidos(), loadCatalog()]); }
+  else toast(res.error, 'error');
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+function setTab(tab) {
+  document.getElementById('tab-catalogo').classList.toggle('hidden', tab !== 'catalogo');
+  document.getElementById('tab-pedidos').classList.toggle('hidden', tab !== 'pedidos');
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i===0&&tab==='catalogo')||(i===1&&tab==='pedidos')));
+  if (tab === 'pedidos') loadPedidos();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadCatalog();
+loadCarrito();
+</script>
+</body>
+</html>
