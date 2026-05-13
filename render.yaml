@@ -1,0 +1,9 @@
+# Blueprint opcional de Render (https://render.com/docs/blueprint-spec).
+# Si no lo usás, configurá manualmente Build y Start en el panel web.
+services:
+  - type: web
+    name: techstore
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
